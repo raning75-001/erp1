@@ -1,0 +1,86 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+  font-size: 14px;
+  color: #1f2937;
+  background: #f3f4f6;
+}
+input {
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font: inherit;
+}
+input:disabled { background: #f3f4f6; }
+
+.btn {
+  padding: 6px 12px;
+  margin-left: 4px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.btn:hover { background: #f9fafb; }
+.btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.btn.primary:hover { background: #1d4ed8; }
+.btn.danger { color: #dc2626; }
+.btn.small { padding: 3px 8px; font-size: 13px; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
+.error { color: #dc2626; margin: 8px 0; }
+.muted { color: #6b7280; }
+.small { font-size: 12px; }
+.center { text-align: center; padding: 24px; }
+.nowrap { white-space: nowrap; }
+
+/* 로그인 */
+.login-wrap { min-height: 100vh; display: grid; place-items: center; }
+.login-card { width: 320px; display: flex; flex-direction: column; gap: 12px; }
+.login-card h1 { margin: 0 0 8px; font-size: 22px; text-align: center; }
+.login-card label { display: flex; flex-direction: column; gap: 4px; }
+.login-card .btn { margin: 0; padding: 10px; }
+
+/* 레이아웃 */
+.layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  grid-template-rows: 52px 1fr;
+}
+.topbar {
+  grid-column: 1 / 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  background: #111827;
+  color: #fff;
+}
+.topbar .muted { color: #d1d5db; margin-right: 8px; }
+.sidebar { background: #fff; border-right: 1px solid #e5e7eb; padding: 12px 0; }
+.sidebar a { display: block; padding: 10px 20px; color: inherit; text-decoration: none; }
+.sidebar a.active { background: #eff6ff; color: #2563eb; font-weight: 600; }
+.content { padding: 24px; }
+
+/* 재고 관리 */
+.page-head { display: flex; justify-content: space-between; align-items: center; }
+.page-head h2 { margin: 0; }
+.toolbar { margin: 16px 0; display: flex; }
+.toolbar input { width: 280px; }
+
+.item-form { margin-bottom: 16px; }
+.item-form h3 { margin-top: 0; }
+.form-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.form-grid label { display: flex; flex-direction: column; gap: 4px; }
+.actions { margin-top: 16px; text-align: right; }
+
+.grid { width: 100%; border-collapse: collapse; background: #fff; }
+.grid th, .grid td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+.grid th { background: #f9fafb; font-weight: 600; }
+.grid .num { text-align: right; }
+.grid .low { color: #dc2626; font-weight: 600; }
+.qty { width: 70px; }
