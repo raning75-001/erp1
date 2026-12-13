@@ -71,6 +71,7 @@ input:disabled { background: #f3f4f6; }
 .page-head h2 { margin: 0; }
 .toolbar { margin: 16px 0; display: flex; }
 .toolbar input { width: 280px; }
+.toolbar .fetching { align-self: center; margin-left: 12px; font-size: 13px; }
 
 .item-form { margin-bottom: 16px; }
 .item-form h3 { margin-top: 0; }

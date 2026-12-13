@@ -32,14 +32,20 @@ backend/app/
   routers/auth.py  POST /api/auth/login, GET /api/auth/me
   routers/items.py /api/items 품목 CRUD와 입출고 (POST /api/items/{id}/stock)
 
-frontend/src/
-  api.js                  fetch 래퍼 (토큰 자동 첨부, 에러 처리)
-  auth/AuthContext.jsx    로그인 상태를 전역으로 공유
-  App.jsx                 라우팅과 로그인 확인 (RequireAuth)
-  components/Layout.jsx   상단바, 메뉴
-  pages/LoginPage.jsx     로그인 화면
-  pages/ItemsPage.jsx     재고 관리 화면
+frontend/src/              (TypeScript + TanStack Query)
+  types.ts                서버와 주고받는 데이터 타입
+  api.ts                  fetch 래퍼 (토큰 자동 첨부, ApiError)
+  queries/items.ts        품목 조회/변경 훅 (useQuery, useMutation, 캐시 무효화)
+  main.tsx                QueryClient 설정 (staleTime, 재시도 규칙)
+  auth/AuthContext.tsx    로그인 상태 공유 (로그아웃 시 캐시 비움)
+  App.tsx                 라우팅과 로그인 확인 (RequireAuth)
+  components/Layout.tsx   상단바, 메뉴
+  pages/LoginPage.tsx     로그인 화면
+  pages/ItemsPage.tsx     재고 관리 화면
 ```
+
+**상태 관리 원칙**: 서버 데이터(품목 목록 등)는 TanStack Query로, 화면 상태(폼, 입력값)와 로그인 사용자는 useState와 Context로 관리합니다.
+개발 모드에서는 화면 오른쪽 아래 아이콘을 누르면 React Query Devtools로 캐시 상태를 볼 수 있습니다.
 
 ## 로그인 흐름
 1. 로그인 화면에서 `POST /api/auth/login` 으로 아이디와 비밀번호를 보냅니다.

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import { errorMessage } from "../api";
 import { useAuth } from "../auth/AuthContext";
 
 export default function LoginPage() {
@@ -12,7 +13,7 @@ export default function LoginPage() {
 
   if (user) return <Navigate to="/items" replace />;
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); // form 기본 동작(페이지 새로고침) 막기
     setError("");
     setLoading(true);
@@ -20,7 +21,7 @@ export default function LoginPage() {
       await login(username, password);
       navigate("/items", { replace: true });
     } catch (err) {
-      setError(err.message);
+      setError(errorMessage(err));
     } finally {
       setLoading(false);
     }

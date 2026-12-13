@@ -10,8 +10,13 @@ export default function Layout() {
       <header className="topbar">
         <strong>학습용 ERP</strong>
         <div>
-          <span className="muted">{user.name} ({user.username})</span>
-          <button className="btn" onClick={logout}>로그아웃</button>
+          {/* RequireAuth 안이라 user가 항상 있지만, 타입상 null일 수 있어서 ?. 로 접근 */}
+          <span className="muted">
+            {user?.name} ({user?.username})
+          </span>
+          <button className="btn" onClick={logout}>
+            로그아웃
+          </button>
         </div>
       </header>
       <nav className="sidebar">

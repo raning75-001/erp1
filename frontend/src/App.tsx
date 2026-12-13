@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
 import Layout from "./components/Layout";
@@ -5,11 +6,11 @@ import LoginPage from "./pages/LoginPage";
 import ItemsPage from "./pages/ItemsPage";
 
 // 로그인하지 않았으면 /login으로 보내는 "문지기" 컴포넌트
-function RequireAuth({ children }) {
+function RequireAuth({ children }: { children: ReactNode }) {
   const { user, checking } = useAuth();
   if (checking) return <div className="center">확인 중...</div>;
   if (!user) return <Navigate to="/login" replace />;
-  return children;
+  return <>{children}</>;
 }
 
 export default function App() {
