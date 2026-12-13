@@ -1,14 +1,18 @@
 // 재고 관리 화면: 품목 목록/검색, 등록/수정/삭제, 입고/출고
 // 서버 데이터는 queries/items.ts의 훅이 관리하고, 이 화면은 "화면 상태"(폼, 입력값, 에러)만 가진다.
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { errorMessage } from "../api";
+import DataTable, { type Column } from "../components/DataTable";
 import { useAdjustStock, useCreateItem, useDeleteItem, useItems, useUpdateItem } from "../queries/items";
 import type { Item, ItemCreate, StockType } from "../types";
+import { formatNumber } from "../utils/format";
 
 /** 폼에서 쓰는 값: id가 null이면 신규 등록, 숫자면 수정 */
 type ItemFormValues = ItemCreate & { id: number | null };
 
 const EMPTY_FORM: ItemFormValues = { id: null, code: "", name: "", category: "", unit: "EA", price: 0 };
+const LOW_STOCK = 5; // 이 수량 미만이면 재고 부족 표시
 
 function toFormValues(item: Item): ItemFormValues {
   const { id, code, name, category, unit, price } = item;
@@ -16,6 +20,7 @@ function toFormValues(item: Item): ItemFormValues {
 }
 
 export default function ItemsPage() {
+  const navigate = useNavigate();
   const [searchInput, setSearchInput] = useState(""); // 입력칸에 타이핑 중인 값
   const [keyword, setKeyword] = useState(""); // 검색 버튼을 눌러 확정된 값 → 이게 바뀌면 다시 조회
   const [editing, setEditing] = useState<ItemFormValues | null>(null);
@@ -70,6 +75,62 @@ export default function ItemsPage() {
   // 지금 이 행에서 입출고 요청이 진행 중인지 (버튼 중복 클릭 방지)
   const isAdjusting = (id: number) => adjustStock.isPending && adjustStock.variables?.id === id;
 
+  // 표의 열 정의: 어떤 값을 어떻게 보여줄지, 정렬할 수 있는지를 여기서 정한다.
+  const columns: Column<Item>[] = [
+    { key: "code", header: "품목코드", render: (r) => r.code, sortValue: (r) => r.code },
+    { key: "name", header: "품목명", render: (r) => r.name, sortValue: (r) => r.name },
+    { key: "category", header: "분류", render: (r) => r.category, sortValue: (r) => r.category },
+    { key: "unit", header: "단위", render: (r) => r.unit },
+    { key: "price", header: "단가", align: "right", render: (r) => formatNumber(r.price), sortValue: (r) => r.price },
+    {
+      key: "stock",
+      header: "현재고",
+      align: "right",
+      render: (r) => formatNumber(r.stock),
+      sortValue: (r) => r.stock,
+      cellClassName: (r) => (r.stock < LOW_STOCK ? "low" : undefined),
+    },
+    {
+      key: "move",
+      header: "입출고",
+      render: (r) => (
+        <span className="nowrap">
+          <input
+            className="qty"
+            type="number"
+            min="1"
+            aria-label={`${r.code} 수량`}
+            value={qty[r.id] ?? ""}
+            onChange={(e) => setQty((prev) => ({ ...prev, [r.id]: e.target.value }))}
+          />
+          <button className="btn small" disabled={isAdjusting(r.id)} onClick={() => handleStock(r, "IN")}>
+            입고
+          </button>
+          <button className="btn small" disabled={isAdjusting(r.id)} onClick={() => handleStock(r, "OUT")}>
+            출고
+          </button>
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "관리",
+      render: (r) => (
+        <span className="nowrap">
+          <button className="btn small" onClick={() => navigate(`/stock-moves?item_id=${r.id}`)}>
+            이력
+          </button>
+          <button className="btn small" onClick={() => setEditing(toFormValues(r))}>
+            수정
+          </button>
+          <button className="btn small danger" onClick={() => handleDelete(r)}>
+            삭제
+          </button>
+        </span>
+      ),
+    },
+  ];
+
   return (
     <div>
       <div className="page-head">
@@ -103,65 +164,7 @@ export default function ItemsPage() {
         <ItemForm key={editing.id ?? "new"} initial={editing} onSave={handleSave} onCancel={() => setEditing(null)} />
       )}
 
-      <table className="grid">
-        <thead>
-          <tr>
-            <th>품목코드</th>
-            <th>품목명</th>
-            <th>분류</th>
-            <th>단위</th>
-            <th className="num">단가</th>
-            <th className="num">현재고</th>
-            <th>입출고</th>
-            <th>관리</th>
-          </tr>
-        </thead>
-        <tbody>
-          {isLoading && (
-            <tr>
-              <td colSpan={8} className="center muted">불러오는 중...</td>
-            </tr>
-          )}
-          {!isLoading && items.length === 0 && (
-            <tr>
-              <td colSpan={8} className="center muted">데이터가 없습니다.</td>
-            </tr>
-          )}
-          {items.map((item) => (
-            <tr key={item.id}>
-              <td>{item.code}</td>
-              <td>{item.name}</td>
-              <td>{item.category}</td>
-              <td>{item.unit}</td>
-              <td className="num">{item.price.toLocaleString()}</td>
-              <td className={`num ${item.stock < 5 ? "low" : ""}`}>{item.stock.toLocaleString()}</td>
-              <td className="nowrap">
-                <input
-                  className="qty"
-                  type="number"
-                  min="1"
-                  value={qty[item.id] ?? ""}
-                  onChange={(e) => setQty((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                />
-                <button className="btn small" disabled={isAdjusting(item.id)} onClick={() => handleStock(item, "IN")}>
-                  입고
-                </button>
-                <button className="btn small" disabled={isAdjusting(item.id)} onClick={() => handleStock(item, "OUT")}>
-                  출고
-                </button>
-              </td>
-              <td className="nowrap">
-                <button className="btn small" onClick={() => setEditing(toFormValues(item))}>
-                  수정
-                </button>
-                <button className="btn small danger" onClick={() => handleDelete(item)}>
-                  삭제
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <DataTable columns={columns} rows={items} rowKey={(r) => r.id} loading={isLoading} pageSize={10} />
     </div>
   );
 }

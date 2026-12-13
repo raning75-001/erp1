@@ -21,6 +21,7 @@ export default function Layout() {
       </header>
       <nav className="sidebar">
         <NavLink to="/items">재고 관리</NavLink>
+        <NavLink to="/stock-moves">입출고 이력</NavLink>
       </nav>
       <main className="content">
         <Outlet />

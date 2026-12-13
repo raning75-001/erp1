@@ -84,4 +84,28 @@ input:disabled { background: #f3f4f6; }
 .grid th { background: #f9fafb; font-weight: 600; }
 .grid .num { text-align: right; }
 .grid .low { color: #dc2626; font-weight: 600; }
+.grid th.sortable { cursor: pointer; user-select: none; }
+.grid th.sortable:hover { background: #f3f4f6; }
 .qty { width: 70px; }
+
+/* 페이지 이동 */
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.pager .btn.small { min-width: 32px; }
+
+/* 입출고 이력 */
+select {
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font: inherit;
+  background: #fff;
+}
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 16px 0; padding: 16px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; }
+.filters select { min-width: 200px; }
+.filter-actions { margin-left: auto; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.badge.in { background: #dbeafe; color: #1d4ed8; }
+.badge.out { background: #fee2e2; color: #b91c1c; }
+.grid .qty-in { color: #1d4ed8; }
+.grid .qty-out { color: #b91c1c; }

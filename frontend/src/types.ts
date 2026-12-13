@@ -35,4 +35,36 @@ export type StockType = "IN" | "OUT";
 export interface StockAdjust {
   type: StockType;
   qty: number;
+  note?: string;
+}
+
+/** 서버 페이지네이션 응답 (backend schemas.Page) */
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+export interface StockMove {
+  id: number;
+  item_id: number;
+  item_code: string;
+  item_name: string;
+  type: StockType;
+  qty: number;
+  stock_after: number;
+  note: string;
+  user_name: string;
+  created_at: string; // ISO 날짜 문자열 (UTC)
+}
+
+/** 입출고 이력 검색 조건 (화면 → 서버) */
+export interface StockMoveFilter {
+  itemId?: number;
+  type?: StockType;
+  dateFrom?: string; // "YYYY-MM-DD" (한국 날짜 기준)
+  dateTo?: string;
+  page: number;
+  size: number;
 }

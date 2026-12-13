@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import type { Item, ItemCreate, ItemUpdate, StockAdjust } from "../types";
+import { stockMoveKeys } from "./stockMoves";
 
 /**
  * queryKey(캐시 이름표)를 한곳에서 관리한다.
@@ -25,10 +26,17 @@ export function useItems(q: string) {
   });
 }
 
-/** 변경(등록/수정/삭제/입출고)이 성공하면 품목 캐시를 무효화 → 화면에 보이는 목록이 자동으로 다시 불러와진다. */
+/**
+ * 변경(등록/수정/삭제/입출고)이 성공하면 관련 캐시를 무효화 → 화면에 보이는 목록이 자동으로 다시 불러와진다.
+ * 품목이 바뀌면 입출고 이력(품목명, 이력 건수)도 달라지므로 둘 다 무효화한다.
+ */
 function useInvalidateItems() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: itemKeys.all });
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: itemKeys.all }),
+      queryClient.invalidateQueries({ queryKey: stockMoveKeys.all }),
+    ]);
 }
 
 export function useCreateItem() {

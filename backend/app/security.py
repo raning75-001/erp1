@@ -13,7 +13,8 @@ from .database import get_db
 from .models import User
 
 # 실제 서비스에서는 반드시 환경변수로 긴 랜덤 문자열을 넣어야 한다.
-SECRET_KEY = os.getenv("ERP_SECRET_KEY", "dev-secret-change-me")
+# HS256은 32바이트 이상의 키를 권장한다 (짧으면 PyJWT가 경고를 띄운다).
+SECRET_KEY = os.getenv("ERP_SECRET_KEY", "dev-only-secret-key-change-me-in-production-0123456789")
 ALGORITHM = "HS256"
 TOKEN_EXPIRE_MINUTES = 60
 

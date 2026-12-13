@@ -1,8 +1,18 @@
 """요청/응답 데이터 형식 (Pydantic). 여기서 입력값 검증이 자동으로 이뤄진다."""
-from datetime import datetime
-from typing import Literal
+from datetime import datetime, timezone
+from typing import Generic, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+T = TypeVar("T")
+
+
+class Page(BaseModel, Generic[T]):
+    """페이지 단위 목록 응답. Page[StockMoveOut]처럼 어떤 목록에든 쓸 수 있다."""
+    items: list[T]
+    total: int  # 조건에 맞는 전체 건수 (페이지 수 계산용)
+    page: int
+    size: int
 
 
 # ---------- 인증 ----------
@@ -55,6 +65,31 @@ class ItemOut(BaseModel):
     updated_at: datetime
 
 
+# ---------- 입출고 ----------
+MoveType = Literal["IN", "OUT"]  # IN=입고, OUT=출고
+
+
 class StockAdjust(BaseModel):
-    type: Literal["IN", "OUT"]  # IN=입고, OUT=출고
+    type: MoveType
     qty: int = Field(gt=0)
+    note: str = Field(default="", max_length=200)
+
+
+class StockMoveOut(BaseModel):
+    id: int
+    item_id: int
+    item_code: str
+    item_name: str
+    type: MoveType
+    qty: int
+    stock_after: int
+    note: str
+    user_name: str
+    created_at: datetime
+
+    @field_validator("created_at")
+    @classmethod
+    def assume_utc(cls, v: datetime) -> datetime:
+        # DB에서 꺼낸 시각은 시간대 정보가 없는 UTC다. "+00:00"을 붙여 보내야
+        # 브라우저가 한국 시간으로 올바르게 바꿔서 보여준다.
+        return v if v.tzinfo else v.replace(tzinfo=timezone.utc)

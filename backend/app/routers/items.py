@@ -4,7 +4,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Item
+from ..models import Item, StockMove, User
 from ..schemas import ItemCreate, ItemOut, ItemUpdate, StockAdjust
 from ..security import get_current_user
 
@@ -52,8 +52,11 @@ def update_item(item_id: int, body: ItemUpdate, db: Session = Depends(get_db)):
 @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_item(item_id: int, db: Session = Depends(get_db)):
     item = _get_or_404(db, item_id)
+    # ERP다운 업무 규칙: 거래 기록이 있는 품목은 지우지 않는다 (이력이 가리킬 대상이 사라지므로).
+    # 실무에서는 삭제 대신 "사용 안 함" 상태로 바꾸는 방식을 많이 쓴다.
+    if db.query(StockMove).filter(StockMove.item_id == item_id).first():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "입출고 이력이 있는 품목은 삭제할 수 없습니다.")
     if item.stock > 0:
-        # ERP다운 업무 규칙 예시: 재고가 남은 품목은 지우지 못하게 한다.
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "재고가 남아 있는 품목은 삭제할 수 없습니다.")
     db.delete(item)
     db.commit()
@@ -61,7 +64,12 @@ def delete_item(item_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{item_id}/stock", response_model=ItemOut)
-def adjust_stock(item_id: int, body: StockAdjust, db: Session = Depends(get_db)):
+def adjust_stock(
+    item_id: int,
+    body: StockAdjust,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),  # 이력에 "누가" 처리했는지 남기기 위해 사용자 정보를 받는다
+):
     item = _get_or_404(db, item_id)
     if body.type == "IN":
         item.stock += body.qty
@@ -71,6 +79,17 @@ def adjust_stock(item_id: int, body: StockAdjust, db: Session = Depends(get_db))
                 status.HTTP_400_BAD_REQUEST, f"재고가 부족합니다. (현재고 {item.stock}, 출고요청 {body.qty})"
             )
         item.stock -= body.qty
+
+    # 재고 변경과 이력 기록을 한 번의 commit(트랜잭션)으로 묶는다.
+    # 둘 중 하나만 저장되는 일이 없어서 재고 숫자와 이력이 항상 맞는다.
+    db.add(StockMove(
+        item_id=item.id,
+        type=body.type,
+        qty=body.qty,
+        stock_after=item.stock,
+        note=body.note,
+        user_id=user.id,
+    ))
     db.commit()
     db.refresh(item)
     return item
